@@ -7,7 +7,6 @@
     android:layout_height="match_parent"
     android:fitsSystemWindows="true">
 
-    <!-- MAP container -->
     <FrameLayout
         android:id="@+id/mapContainer"
         android:layout_width="match_parent"
@@ -26,9 +25,7 @@
             android:layout_height="48dp"
             android:layout_gravity="center"
             android:visibility="gone"/>
-
     </FrameLayout>
-
 
     <LinearLayout
         android:id="@+id/bottom_sheet"
@@ -46,7 +43,7 @@
             android:layout_gravity="center"
             android:alpha="0.5"/>
 
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/bottomSheetTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

@@ -16,9 +16,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
+        android:layout_margin="8dp"
         android:gravity="center_vertical">
 
-        <!-- Icon container -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="46dp"
             android:layout_height="46dp"
@@ -26,7 +26,7 @@
             app:cardElevation="2dp"
             app:cardBackgroundColor="@color/primaryContainer">
 
-            <ImageView
+            <com.google.android.material.imageview.ShapeableImageView
                 android:id="@+id/ivIcon"
                 android:layout_width="28dp"
                 android:layout_height="28dp"
@@ -42,9 +42,10 @@
             android:layout_weight="1"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingStart="12dp">
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp">
 
-            <TextView
+            <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/tvName"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -52,7 +53,7 @@
                 android:textStyle="bold"
                 android:textColor="@color/onSurface"/>
 
-            <TextView
+            <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/tvType"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -71,11 +72,12 @@
             android:padding="8dp"
             app:cardBackgroundColor="@color/secondaryContainer">
 
-            <TextView
+            <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/tvDistance"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textSize="13sp"
+                android:padding="8dp"
                 android:textColor="@color/onSecondaryContainer"/>
 
         </com.google.android.material.card.MaterialCardView>
