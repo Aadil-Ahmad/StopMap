@@ -24,7 +24,7 @@
         <!-- Google Maps API Key -->
         <meta-data
             android:name="com.google.android.geo.API_KEY"
-            android:value="AIzaSyDhtG0X132VgZh7zpVg5slYOEbcGXB-_jE" />
+            android:value="value" />
 
         <!-- Main activity -->
         <activity

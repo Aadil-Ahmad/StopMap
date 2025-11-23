@@ -55,7 +55,6 @@ public class MainActivity extends AppCompatActivity implements OnMapReadyCallbac
     private MainViewModel vm;
     private StopsAdapter adapter;
     private ProgressBar progressBar;
-    private BottomSheetBehavior<View> bottomSheetBehavior;
     private FusedLocationProviderClient fused;
     private final Map<String, Marker> markerMap = new HashMap<>();
 
@@ -86,6 +85,7 @@ public class MainActivity extends AppCompatActivity implements OnMapReadyCallbac
             Log.e(DBG, "bottom_sheet view not found in layout (id mismatch?)");
         } else {
             // Try to obtain existing behavior
+            BottomSheetBehavior<View> bottomSheetBehavior;
             try {
                 bottomSheetBehavior = BottomSheetBehavior.from(bottomSheet);
             } catch (Exception e) {
@@ -96,16 +96,7 @@ public class MainActivity extends AppCompatActivity implements OnMapReadyCallbac
                 // Attempt to attach a BottomSheetBehavior programmatically
                 Log.w(DBG, "BottomSheetBehavior was null — attaching programmatically.");
                 if (bottomSheet.getParent() instanceof CoordinatorLayout) {
-                    CoordinatorLayout parent = (CoordinatorLayout) bottomSheet.getParent();
-                    ViewGroup.LayoutParams lp = bottomSheet.getLayoutParams();
-                    CoordinatorLayout.LayoutParams clp;
-                    if (lp instanceof CoordinatorLayout.LayoutParams) {
-                        clp = (CoordinatorLayout.LayoutParams) lp;
-                    } else {
-                        clp = new CoordinatorLayout.LayoutParams(lp.width, lp.height);
-                    }
-                    BottomSheetBehavior<View> behavior = new BottomSheetBehavior<>();
-                    clp.setBehavior(behavior);
+                    CoordinatorLayout.LayoutParams clp = getLayoutParams(bottomSheet);
                     bottomSheet.setLayoutParams(clp);
                     try {
                         bottomSheetBehavior = BottomSheetBehavior.from(bottomSheet);
@@ -160,6 +151,20 @@ public class MainActivity extends AppCompatActivity implements OnMapReadyCallbac
 
         observeViewModel();
         vm.fetchStops();
+    }
+
+    private static CoordinatorLayout.LayoutParams getLayoutParams(View bottomSheet) {
+        CoordinatorLayout parent = (CoordinatorLayout) bottomSheet.getParent();
+        ViewGroup.LayoutParams lp = bottomSheet.getLayoutParams();
+        CoordinatorLayout.LayoutParams clp;
+        if (lp instanceof CoordinatorLayout.LayoutParams) {
+            clp = (CoordinatorLayout.LayoutParams) lp;
+        } else {
+            clp = new CoordinatorLayout.LayoutParams(lp.width, lp.height);
+        }
+        BottomSheetBehavior<View> behavior = new BottomSheetBehavior<>();
+        clp.setBehavior(behavior);
+        return clp;
     }
 
     private void observeViewModel() {
