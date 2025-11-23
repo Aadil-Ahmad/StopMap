@@ -9,7 +9,6 @@ public class ApiResponse {
     private String status;
     private List<Stop> stops;
 
-    // getters & setters
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
 
