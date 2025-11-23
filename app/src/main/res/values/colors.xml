@@ -18,5 +18,8 @@
     <color name="onError">#FFFFFF</color>
 
     <color name="outline">#79747E</color>
+    <color name="onSecondaryContainer">#1B1B1B</color> <!-- dark text -->
+
+
 
 </resources>

@@ -1,11 +1,13 @@
 package com.example.stopmap.ui.main;
 
-
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.content.pm.PackageManager;
 import android.location.Location;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ProgressBar;
 
 import androidx.activity.result.ActivityResultCallback;
@@ -27,18 +29,27 @@ import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.OnMapReadyCallback;
 import com.google.android.gms.maps.SupportMapFragment;
+import com.google.android.gms.maps.UiSettings;
+import com.google.android.gms.maps.model.BitmapDescriptorFactory;
 import com.google.android.gms.maps.model.LatLng;
-import com.google.android.material.bottomsheet.BottomSheetBehavior;
-import com.google.android.material.snackbar.Snackbar;
+import com.google.android.gms.maps.model.LatLngBounds;
 import com.google.android.gms.maps.model.Marker;
 import com.google.android.gms.maps.model.MarkerOptions;
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.google.android.material.snackbar.Snackbar;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * MainActivity — corrected to properly show/hide ProgressBar while loading.
+ */
 public class MainActivity extends AppCompatActivity implements OnMapReadyCallback {
+
+    private static final String TAG = "MainActivity";
+    private static final String DBG = "DBG_BOTTOM";
 
     private GoogleMap map;
     private MainViewModel vm;
@@ -46,34 +57,90 @@ public class MainActivity extends AppCompatActivity implements OnMapReadyCallbac
     private ProgressBar progressBar;
     private BottomSheetBehavior<View> bottomSheetBehavior;
     private FusedLocationProviderClient fused;
-    private Location deviceLocation;
     private final Map<String, Marker> markerMap = new HashMap<>();
 
     private final androidx.activity.result.ActivityResultLauncher<String> requestPermissionLauncher =
-            registerForActivityResult(new ActivityResultContracts.RequestPermission(), new ActivityResultCallback<Boolean>() {
-                @Override public void onActivityResult(Boolean isGranted) {
-                    if (isGranted) startLocationUpdates();
-                    else showPermissionDenied();
-                }
-            });
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(),
+                    new ActivityResultCallback<Boolean>() {
+                        @Override
+                        public void onActivityResult(Boolean granted) {
+                            if (granted) startLocation();
+                            else showPermissionDenied();
+                        }
+                    });
 
-    @Override protected void onCreate(Bundle savedInstanceState) {
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+
         vm = new ViewModelProvider(this).get(MainViewModel.class);
         fused = LocationServices.getFusedLocationProviderClient(this);
 
+        // IMPORTANT: restore progress bar reference and ensure it exists in activity_main.xml
         progressBar = findViewById(R.id.progress);
 
-        // IMPORTANT: bottom_sheet is a View (MaterialCardView in layout). Don't cast to CoordinatorLayout.
+        // === BOTTOM SHEET: robustly obtain or attach behavior ===
         View bottomSheet = findViewById(R.id.bottom_sheet);
-        bottomSheetBehavior = BottomSheetBehavior.from(bottomSheet);
-        // set a nice peek height and state (collapsed)
-        int peek = getResources().getDimensionPixelSize(R.dimen.bottom_sheet_peek); // ensure exists in dimens.xml, e.g. 72dp
-        bottomSheetBehavior.setPeekHeight(peek);
-        bottomSheetBehavior.setState(BottomSheetBehavior.STATE_COLLAPSED);
-        bottomSheet.setVisibility(View.VISIBLE);
+        if (bottomSheet == null) {
+            Log.e(DBG, "bottom_sheet view not found in layout (id mismatch?)");
+        } else {
+            // Try to obtain existing behavior
+            try {
+                bottomSheetBehavior = BottomSheetBehavior.from(bottomSheet);
+            } catch (Exception e) {
+                bottomSheetBehavior = null;
+            }
 
+            if (bottomSheetBehavior == null) {
+                // Attempt to attach a BottomSheetBehavior programmatically
+                Log.w(DBG, "BottomSheetBehavior was null — attaching programmatically.");
+                if (bottomSheet.getParent() instanceof CoordinatorLayout) {
+                    CoordinatorLayout parent = (CoordinatorLayout) bottomSheet.getParent();
+                    ViewGroup.LayoutParams lp = bottomSheet.getLayoutParams();
+                    CoordinatorLayout.LayoutParams clp;
+                    if (lp instanceof CoordinatorLayout.LayoutParams) {
+                        clp = (CoordinatorLayout.LayoutParams) lp;
+                    } else {
+                        clp = new CoordinatorLayout.LayoutParams(lp.width, lp.height);
+                    }
+                    BottomSheetBehavior<View> behavior = new BottomSheetBehavior<>();
+                    clp.setBehavior(behavior);
+                    bottomSheet.setLayoutParams(clp);
+                    try {
+                        bottomSheetBehavior = BottomSheetBehavior.from(bottomSheet);
+                        Log.d(DBG, "Programmatic BottomSheetBehavior attached successfully.");
+                    } catch (Exception ex) {
+                        Log.e(DBG, "Failed to attach BottomSheetBehavior programmatically", ex);
+                    }
+                } else {
+                    Log.e(DBG, "bottom_sheet parent is NOT CoordinatorLayout — cannot attach behavior programmatically.");
+                }
+            }
+
+            if (bottomSheetBehavior != null) {
+                int peek = getResources().getDimensionPixelSize(R.dimen.bottom_sheet_peek);
+                try {
+                    bottomSheetBehavior.setPeekHeight(peek, true);
+                    bottomSheetBehavior.setHideable(false);
+                    bottomSheetBehavior.setState(BottomSheetBehavior.STATE_COLLAPSED);
+                } catch (Exception ex) {
+                    Log.w(DBG, "Error configuring bottom sheet behavior: " + ex.getMessage());
+                }
+                bottomSheet.bringToFront();
+                bottomSheet.requestLayout();
+                bottomSheet.post(() -> {
+                    int[] loc = new int[2];
+                    bottomSheet.getLocationOnScreen(loc);
+                    Log.d(DBG, "bottomSheet screenTop=" + loc[1] + " height=" + bottomSheet.getHeight()
+                            + " visibility=" + bottomSheet.getVisibility());
+                });
+            } else {
+                Log.e(DBG, "bottomSheetBehavior still null after attempts. Check layout xml.");
+            }
+        }
+
+        // RecyclerView + adapter
         RecyclerView rv = findViewById(R.id.recycler);
         adapter = new StopsAdapter(this, stop -> {
             if (map != null) {
@@ -86,205 +153,128 @@ public class MainActivity extends AppCompatActivity implements OnMapReadyCallbac
         rv.setLayoutManager(new LinearLayoutManager(this));
         rv.setAdapter(adapter);
 
-        // safe null-check for fragment
-        SupportMapFragment mapFragment = (SupportMapFragment) getSupportFragmentManager()
-                .findFragmentById(R.id.map);
-        if (mapFragment != null) {
-            mapFragment.getMapAsync(this);
-        } else {
-            // Log/warn - layout id may be wrong
-            // Optionally show an error UI
-        }
+        // MAP fragment
+        SupportMapFragment frag = (SupportMapFragment) getSupportFragmentManager().findFragmentById(R.id.map);
+        if (frag != null) frag.getMapAsync(this);
+        else Log.e(TAG, "SupportMapFragment not found (check layout id).");
 
         observeViewModel();
         vm.fetchStops();
     }
 
-/*    private void observeViewModel() {
+    private void observeViewModel() {
+        // Properly wire progress bar to loading LiveData
         vm.loading.observe(this, loading -> {
-            progressBar.setVisibility(loading != null && loading ? View.VISIBLE : View.GONE);
-        });
-
-        vm.error.observe(this, err -> {
-            if (err != null) {
-                Snackbar.make(findViewById(android.R.id.content), err, Snackbar.LENGTH_INDEFINITE)
-                        .setAction("Retry", v -> vm.fetchStops()).show();
+            if (progressBar != null) {
+                progressBar.setVisibility(Boolean.TRUE.equals(loading) ? View.VISIBLE : View.GONE);
+            } else {
+                // fallback log to help debugging
+                Log.d(TAG, "progressBar is null when updating loading state.");
             }
         });
 
+        vm.error.observe(this, err -> {
+            if (err != null) {
+                Snackbar s = Snackbar.make(findViewById(android.R.id.content), err, Snackbar.LENGTH_INDEFINITE)
+                        .setAction("Retry", v -> vm.fetchStops());
+                s.show();
+            }
+        });
+
+        vm.warning.observe(this, w -> {
+            if (w != null) Snackbar.make(findViewById(android.R.id.content), w, Snackbar.LENGTH_LONG).show();
+        });
+
         vm.getVisibleStops().observe(this, stops -> {
-            // Null-safety
             adapter.submitList(stops != null ? stops : new ArrayList<>());
-            updateMarkers(stops);
+            updateMarkers(stops != null ? stops : new ArrayList<>());
         });
 
         vm.allStops.observe(this, all -> {
-            // initial markers not set until camera idle; but you can pre-populate if desired
-        });
-    }*/
-private Snackbar currentErrorSnackbar;
-
-    private void observeViewModel() {
-        vm.loading.observe(this, loading -> {
-            progressBar.setVisibility(loading != null && loading ? View.VISIBLE : View.GONE);
-        });
-
-        vm.error.observe(this, err -> {
-            if (err != null) {
-                // show indefinite retry snackbar
-                currentErrorSnackbar = Snackbar.make(findViewById(android.R.id.content), err, Snackbar.LENGTH_INDEFINITE)
-                        .setAction("Retry", v -> vm.fetchStops());
-                currentErrorSnackbar.show();
-            } else {
-                if (currentErrorSnackbar != null) {
-                    currentErrorSnackbar.dismiss();
-                    currentErrorSnackbar = null;
+            if (map != null && all != null && !all.isEmpty()) {
+                try {
+                    LatLngBounds bounds = map.getProjection().getVisibleRegion().latLngBounds;
+                    vm.updateVisibleStopsByBounds(bounds);
+                } catch (Exception e) {
+                    Log.w(TAG, "Failed to compute visible region when allStops arrived", e);
                 }
             }
         });
-
-        // Observe warning for partial loads (non-blocking)
-        vm.warning.observe(this, w -> {
-            if (w != null) {
-                Snackbar.make(findViewById(android.R.id.content), w, Snackbar.LENGTH_LONG)
-                        .setAction("Retry", v -> vm.fetchStops()).show();
-            }
-        });
-
-        vm.getVisibleStops().observe(this, stops -> {
-            // Null-safety
-            adapter.submitList(stops != null ? stops : new ArrayList<>());
-            updateMarkers(stops);
-        });
-
-        // When allStops (full combined list) is loaded, ensure visibleStops is calculated for current camera
-        vm.allStops.observe(this, all -> {
-            if (map != null && map.getCameraPosition() != null && all != null && !all.isEmpty()) {
-                LatLng center = map.getCameraPosition().target;
-                float zoom = map.getCameraPosition().zoom;
-                double radiusMeters;
-                int fallbackN = 25;
-                if (zoom >= 15f) radiusMeters = 2000;
-                else if (zoom >= 13f) radiusMeters = 5000;
-                else if (zoom >= 11f) radiusMeters = 10000;
-                else radiusMeters = -1;
-                vm.updateVisibleStops(center.latitude, center.longitude, radiusMeters, fallbackN);
-            }
-        });
-
-        vm.allStops.observe(this, all -> {
-            // you can keep this empty or use for debugging / UI counts
-        });
     }
 
-
-    @Override public void onMapReady(@NonNull GoogleMap googleMap) {
+    @Override
+    public void onMapReady(@NonNull GoogleMap googleMap) {
         this.map = googleMap;
+
+        UiSettings ui = map.getUiSettings();
+        ui.setZoomControlsEnabled(true);
+        ui.setMyLocationButtonEnabled(true);
+        ui.setAllGesturesEnabled(true);
+
         LatLng defaultCenter = new LatLng(28.6139, 77.2090);
         map.moveCamera(CameraUpdateFactory.newLatLngZoom(defaultCenter, 12f));
 
         map.setOnCameraIdleListener(() -> {
-            LatLng center = map.getCameraPosition().target;
-            float zoom = map.getCameraPosition().zoom;
-            double radiusMeters;
-            int fallbackN = 25;
-            if (zoom >= 15f) radiusMeters = 2000;
-            else if (zoom >= 13f) radiusMeters = 5000;
-            else if (zoom >= 11f) radiusMeters = 10000;
-            else radiusMeters = -1;
-            vm.updateVisibleStops(center.latitude, center.longitude, radiusMeters, fallbackN);
+            try {
+                LatLngBounds bounds = map.getProjection().getVisibleRegion().latLngBounds;
+                vm.updateVisibleStopsByBounds(bounds);
+            } catch (Exception ex) {
+                Log.w(TAG, "onCameraIdle: projection not ready", ex);
+            }
         });
 
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
                 == PackageManager.PERMISSION_GRANTED) {
-            startLocationUpdates();
+            startLocation();
         } else {
             requestPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION);
         }
-
-        map.setOnInfoWindowClickListener(marker -> {
-            // handle info window click if needed
-        });
     }
 
-/*    private void startLocationUpdates() {
+    @SuppressLint("MissingPermission")
+    private void startLocation() {
         try {
             if (map != null) map.setMyLocationEnabled(true);
-        } catch (SecurityException se) { *//* ignore — permission check already done *//* }
+        } catch (SecurityException se) {
+            Log.w(TAG, "SecurityException enabling my-location", se);
+        }
 
         fused.getLastLocation().addOnSuccessListener(location -> {
             if (location != null) {
-                deviceLocation = location;
                 adapter.setDeviceLocation(location.getLatitude(), location.getLongitude());
             }
-        }).addOnFailureListener(e -> {
-            // consider logging here
-        });
-    }*/
-private void startLocationUpdates() {
-    if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
-            != PackageManager.PERMISSION_GRANTED) {
-        return;
+        }).addOnFailureListener(e -> Log.w(TAG, "getLastLocation failed", e));
     }
-
-    try {
-        if (map != null) map.setMyLocationEnabled(true);
-    } catch (SecurityException se) {
-        return;
-    }
-
-    fused.getLastLocation()
-            .addOnSuccessListener(location -> {
-                if (location != null) {
-                    deviceLocation = location;
-                    adapter.setDeviceLocation(location.getLatitude(), location.getLongitude());
-                } else {
-                    // fallback: request a single current location
-                    fused.getCurrentLocation(com.google.android.gms.location.Priority.PRIORITY_HIGH_ACCURACY, null)
-                            .addOnSuccessListener(curr -> {
-                                if (curr != null) {
-                                    deviceLocation = curr;
-                                    adapter.setDeviceLocation(curr.getLatitude(), curr.getLongitude());
-                                }
-                            });
-                }
-            })
-            .addOnFailureListener(e -> {
-                // optional logging
-            });
-}
-
-
 
     private void showPermissionDenied() {
         Snackbar.make(findViewById(android.R.id.content),
-                "Location permission denied. Distances from device will be unavailable.",
+                "Location permission denied — distances will be unavailable.",
                 Snackbar.LENGTH_LONG).show();
     }
 
     private void updateMarkers(List<Stop> visible) {
-        if (visible == null) visible = new ArrayList<>();
-        Map<String, Marker> newMap = new HashMap<>();
+        Map<String, Marker> next = new HashMap<>();
         for (Stop s : visible) {
             if (s == null || s.getId() == null) continue;
-            Marker m = markerMap.get(s.getId());
-            if (m == null && map != null) {
+            Marker existing = markerMap.get(s.getId());
+            if (existing == null && map != null) {
+                float hue = "metro".equalsIgnoreCase(s.getType()) ? BitmapDescriptorFactory.HUE_AZURE : BitmapDescriptorFactory.HUE_RED;
                 MarkerOptions opts = new MarkerOptions()
                         .position(new LatLng(s.getLat(), s.getLng()))
                         .title(s.getName())
-                        .snippet(s.getType() != null ? s.getType().toUpperCase() : "");
-                m = map.addMarker(opts);
+                        .snippet(s.getType() != null ? s.getType().toUpperCase() : "")
+                        .icon(BitmapDescriptorFactory.defaultMarker(hue));
+                existing = map.addMarker(opts);
             }
-            if (m != null) newMap.put(s.getId(), m);
+            if (existing != null) next.put(s.getId(), existing);
         }
-        // remove old ones
-        for (String id : new ArrayList<>(markerMap.keySet())) {
-            if (!newMap.containsKey(id)) {
-                Marker old = markerMap.get(id);
-                if (old != null) old.remove();
+        for (String old : new ArrayList<>(markerMap.keySet())) {
+            if (!next.containsKey(old)) {
+                Marker m = markerMap.get(old);
+                if (m != null) m.remove();
             }
         }
         markerMap.clear();
-        markerMap.putAll(newMap);
+        markerMap.putAll(next);
     }
 }

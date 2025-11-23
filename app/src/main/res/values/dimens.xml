@@ -25,7 +25,7 @@
     <dimen name="text_label">12sp</dimen>
 
     <!-- BottomSheet -->
-    <dimen name="bottom_sheet_peek">60dp</dimen>
+    <dimen name="bottom_sheet_peek">84dp</dimen>
     <dimen name="bottom_sheet_corner_radius">28dp</dimen>
 
     <!-- Icon sizes -->
