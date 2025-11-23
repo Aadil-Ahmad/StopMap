@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">StopMap</string>
+    <string name="nearby_stops">Nearby Stops</string>
+</resources>

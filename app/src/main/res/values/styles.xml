@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Base app theme (keep your actual Material3 theme here if you have one) -->
+    <style name="AppTheme" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <!-- primary colors etc; keep or replace with your theme values -->
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorOnPrimary">@color/onPrimary</item>
+        <item name="android:statusBarColor">@color/primary</item>
+    </style>
+
+
+
+    <style name="BottomSheet" parent="">
+        <!-- Mirror the BottomSheet.Modern settings (using dimens from your dimens.xml) -->
+        <item name="cardCornerRadius">@dimen/bottom_sheet_corner_radius</item>
+        <item name="cardElevation">@dimen/elev_high</item>
+        <item name="cardBackgroundColor">@color/surface</item>
+    </style>
+
+    <!-- Generic base text style (layouts referencing @style/Text) -->
+    <style name="Text">
+        <item name="android:textColor">@color/onSurface</item>
+        <item name="android:textSize">@dimen/text_body</item>
+    </style>
+
+    <!-- Specific text appearances used in layouts -->
+    <style name="Text.TitleLarge">
+        <item name="android:textSize">@dimen/text_title_large</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/onSurface</item>
+    </style>
+
+    <style name="Text.TitleMedium">
+        <item name="android:textSize">@dimen/text_title_medium</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/onSurface</item>
+    </style>
+
+    <style name="Text.Body">
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:textColor">@color/onSurface</item>
+    </style>
+
+    <style name="Text.Label">
+        <item name="android:textSize">@dimen/text_label</item>
+        <item name="android:textColor">@color/onSurfaceVariant</item>
+    </style>
+
+    <!-- Card styles -->
+    <style name="StopCard">
+        <item name="cardCornerRadius">@dimen/radius_m</item>
+        <item name="cardElevation">@dimen/elev_mid</item>
+        <item name="cardUseCompatPadding">true</item>
+        <item name="android:layout_marginBottom">@dimen/space_m</item>
+        <item name="strokeColor">@color/outline</item>
+        <item name="strokeWidth">0dp</item>
+    </style>
+
+    <style name="IconChip">
+        <item name="cardCornerRadius">@dimen/radius_s</item>
+        <item name="cardElevation">@dimen/elev_low</item>
+        <item name="android:gravity">center</item>
+        <item name="android:padding">@dimen/space_s</item>
+    </style>
+
+    <style name="DistanceChip">
+        <item name="cardCornerRadius">16dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="android:padding">@dimen/space_s</item>
+        <item name="cardBackgroundColor">@color/secondaryContainer</item>
+    </style>
+
+    <!-- Keep the 'BottomSheet.Modern' style (if your layouts used it earlier) -->
+    <style name="BottomSheet.Modern">
+        <item name="cardCornerRadius">@dimen/bottom_sheet_corner_radius</item>
+        <item name="cardElevation">@dimen/elev_high</item>
+        <item name="cardBackgroundColor">@color/surface</item>
+    </style>
+
+</resources>

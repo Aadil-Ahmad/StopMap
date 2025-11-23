@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Spacing -->
+    <dimen name="space_xs">4dp</dimen>
+    <dimen name="space_s">8dp</dimen>
+    <dimen name="space_m">12dp</dimen>
+    <dimen name="space_l">16dp</dimen>
+    <dimen name="space_xl">24dp</dimen>
+
+    <!-- Card radius -->
+    <dimen name="radius_s">12dp</dimen>
+    <dimen name="radius_m">18dp</dimen>
+    <dimen name="radius_l">28dp</dimen>
+
+    <!-- Elevations -->
+    <dimen name="elev_low">4dp</dimen>
+    <dimen name="elev_mid">6dp</dimen>
+    <dimen name="elev_high">14dp</dimen>
+
+    <!-- Text sizes -->
+    <dimen name="text_title_large">20sp</dimen>
+    <dimen name="text_title_medium">16sp</dimen>
+    <dimen name="text_body">14sp</dimen>
+    <dimen name="text_label">12sp</dimen>
+
+    <!-- BottomSheet -->
+    <dimen name="bottom_sheet_peek">60dp</dimen>
+    <dimen name="bottom_sheet_corner_radius">28dp</dimen>
+
+    <!-- Icon sizes -->
+    <dimen name="icon_m">28dp</dimen>
+    <dimen name="icon_l">46dp</dimen>
+
+</resources>
