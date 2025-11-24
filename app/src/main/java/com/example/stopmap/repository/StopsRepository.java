@@ -113,7 +113,6 @@ public final class StopsRepository {
                     failed[0] = true;
                     Log.e(TAG, "BUS unexpected error", e);
                 } finally {
-                    // if parsing wasn't scheduled (e.g., body null) fallback finalize here
                     done[0] = true;
                     if (done[1]) finalizeFetch(combined, failed);
                 }
@@ -182,7 +181,7 @@ public final class StopsRepository {
         });
     }
 
-    private List<Stop> parseWithRecovery(@NonNull String rawJson, @NonNull String tag) {
+    private List<Stop>  parseWithRecovery(@NonNull String rawJson, @NonNull String tag) {
         List<Stop> result = new ArrayList<>();
 
         // 1) Try strict parse (fast if valid)

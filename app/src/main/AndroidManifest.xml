@@ -20,7 +20,7 @@
 
         <meta-data
             android:name="com.google.android.geo.API_KEY"
-            android:value="value" />
+            android:value="API KEY" />
 
         <activity
             android:name=".ui.main.MainActivity"
