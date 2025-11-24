@@ -4,22 +4,16 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.location.Location;
 import android.util.Log;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.TextView;
+import android.view.*;
+import android.widget.*;
 
 import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.DiffUtil;
-import androidx.recyclerview.widget.RecyclerView;
+import androidx.recyclerview.widget.*;
 
 import com.example.stopmap.R;
 import com.example.stopmap.model.Stop;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
+import java.util.*;
 
 public class StopsAdapter extends RecyclerView.Adapter<StopsAdapter.VH> {
 
@@ -76,7 +70,6 @@ public class StopsAdapter extends RecyclerView.Adapter<StopsAdapter.VH> {
             }
         });
 
-        // Apply
         items.clear();
         items.addAll(safeNew);
         diff.dispatchUpdatesTo(this);
@@ -131,7 +124,6 @@ public class StopsAdapter extends RecyclerView.Adapter<StopsAdapter.VH> {
             holder.tvName.setText(s.getName() != null ? s.getName() : "Unknown");
             holder.tvType.setText(s.getType() != null ? s.getType().toUpperCase(Locale.US) : "UNKNOWN");
 
-            // Distance: use device if available; else show dash
             if (!Double.isNaN(deviceLat) && !Double.isNaN(deviceLng)) {
                 float[] r = new float[1];
                 Location.distanceBetween(deviceLat, deviceLng, s.getLat(), s.getLng(), r);
@@ -140,14 +132,12 @@ public class StopsAdapter extends RecyclerView.Adapter<StopsAdapter.VH> {
                 holder.tvDistance.setText("--");
             }
 
-            // Icon by type (fallbacks)
             if ("metro".equalsIgnoreCase(s.getType())) {
                 holder.ivIcon.setImageResource(R.drawable.ic_metro);
             } else {
                 holder.ivIcon.setImageResource(R.drawable.ic_bus);
             }
 
-            // Click handling - guard against null listener
             holder.itemView.setOnClickListener(v -> {
                 if (listener != null) {
                     try {
@@ -167,15 +157,11 @@ public class StopsAdapter extends RecyclerView.Adapter<StopsAdapter.VH> {
     @Override public int getItemCount() { return items.size(); }
 
     @Override public long getItemId(int position) {
-        // Provide stable ids based on Stop.id if available; fallback to position-derived id
         if (position < 0 || position >= items.size()) return RecyclerView.NO_ID;
         Stop s = items.get(position);
         if (s == null || s.getId() == null) return position;
-        // Hash id string to a long (stable for this run)
         return s.getId().hashCode();
     }
-
-    // ---------- Helpers ----------
 
     private static boolean safeEquals(CharSequence a, CharSequence b) {
         if (a == null && b == null) return true;
@@ -189,7 +175,7 @@ public class StopsAdapter extends RecyclerView.Adapter<StopsAdapter.VH> {
         return String.format(Locale.US, "%.2f km", km);
     }
 
-    // ---------- ViewHolder ----------
+    // ViewHolder
     static class VH extends RecyclerView.ViewHolder {
         final TextView tvName, tvType, tvDistance;
         final ImageView ivIcon;
