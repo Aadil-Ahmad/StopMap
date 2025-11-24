@@ -268,8 +268,8 @@ public final class StopsRepository {
         List<Stop> out = new ArrayList<>();
         Gson gson = new Gson();
 
-        // crude but effective pattern for JSON objects - will match {...}
-        Pattern p = Pattern.compile("\\{[^\\{\\}]*\\}");
+
+        Pattern p = Pattern.compile("\\{[^{}]*\\}");
         Matcher m = p.matcher(rawJson);
 
         int parsed = 0;

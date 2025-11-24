@@ -57,7 +57,7 @@ public class StopsAdapter extends RecyclerView.Adapter<StopsAdapter.VH> {
                 if (a == null || b == null) return false;
                 String ida = a.getId();
                 String idb = b.getId();
-                return ida != null && idb != null && ida.equals(idb);
+                return ida != null && ida.equals(idb);
             }
 
             @Override public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
@@ -116,7 +116,6 @@ public class StopsAdapter extends RecyclerView.Adapter<StopsAdapter.VH> {
 
     @Override
     public void onBindViewHolder(@NonNull VH holder, int position) {
-        // Defensive indexing
         if (position < 0 || position >= items.size()) {
             Log.w(TAG, "onBindViewHolder: invalid position " + position);
             return;

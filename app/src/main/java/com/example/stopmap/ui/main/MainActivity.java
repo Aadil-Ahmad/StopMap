@@ -3,14 +3,12 @@ package com.example.stopmap.ui.main;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.content.pm.PackageManager;
-import android.location.Location;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ProgressBar;
 
-import androidx.activity.result.ActivityResultCallback;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -57,22 +55,18 @@ public class MainActivity extends AppCompatActivity implements OnMapReadyCallbac
     private ProgressBar progressBar;
     private FusedLocationProviderClient fused;
 
-    private BottomSheetBehavior<View> bottomSheetBehavior;
     private final Map<String, Marker> markerMap = new HashMap<>();
 
 
     private final androidx.activity.result.ActivityResultLauncher<String> requestPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(),
-                    new ActivityResultCallback<Boolean>() {
-                        @Override
-                        public void onActivityResult(Boolean granted) {
-                            if (granted) {
-                                Log.i(TAG_PERM, "Location permission granted.");
-                                startLocation();
-                            } else {
-                                Log.w(TAG_PERM, "Location permission denied.");
-                                showPermissionDenied();
-                            }
+                    granted -> {
+                        if (granted) {
+                            Log.i(TAG_PERM, "Location permission granted.");
+                            startLocation();
+                        } else {
+                            Log.w(TAG_PERM, "Location permission denied.");
+                            showPermissionDenied();
                         }
                     });
 
@@ -107,6 +101,7 @@ public class MainActivity extends AppCompatActivity implements OnMapReadyCallbac
             return;
         }
 
+        BottomSheetBehavior<View> bottomSheetBehavior;
         try {
             bottomSheetBehavior = BottomSheetBehavior.from(bottomSheet);
             Log.d(TAG_BOTTOM, "BottomSheetBehavior found in XML.");
