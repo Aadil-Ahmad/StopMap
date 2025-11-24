@@ -6,7 +6,7 @@ import okhttp3.OkHttpClient;
 import okhttp3.logging.HttpLoggingInterceptor;
 
 public class ApiClient {
-    private static final String BASE = "https://chartr-in.github.io/";
+    private static final String BASE = "https://chartr-in.github.io/test-api/";
     private static ApiService apiService;
 
     public static ApiService getApiService() {

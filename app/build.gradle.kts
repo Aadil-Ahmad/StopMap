@@ -48,18 +48,14 @@ dependencies {
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)
 
-    // --- NETWORK ---
     implementation(libs.retrofit)
     implementation(libs.converter.gson)
 
-    // THIS DEPENDENCY CAUSES META-INF CONFLICT → FIXED BY PACKAGING BLOCK
     implementation(libs.logging.interceptor)
 
-    // --- MAPS + LOCATION ---
     implementation(libs.play.services.maps)
     implementation(libs.play.services.location)
 
-    // --- MVVM ---
     implementation(libs.lifecycle.viewmodel)
     implementation(libs.lifecycle.livedata)
 }
